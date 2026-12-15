@@ -1,16 +1,42 @@
-# A2AC Skill
+# A2AC Skill: Compact Agent-to-Agent Messaging for Codex
 
-A reusable Agent Skill for testing compact agent-to-agent messages without losing meaning. It includes the experimental A2AC-M v2.4.2 profile, an offline validator, and regression tests.
+**A2AC Skill** helps you test whether a compact wire format preserves the meaning of structured messages between AI agents. It packages the experimental **A2AC-M v2.4.2** codec, a Python validator, and benchmark guidance for Codex and multi-agent LLM workflows.
 
-## Use in a Codex project
+Use it to compare compact frames with typed JSON on the same handoff. Check not just whether a frame parses, but whether it preserves the exact bounds, units, request linkage, claim status, and evidence references.
 
-Copy the `a2ac/` folder into the project's `.agents/skills/` directory. When the session exposes the skill, invoke `$a2ac`. Otherwise, point Codex to `.agents/skills/a2ac/SKILL.md`.
+## What’s included
 
-Run the offline checks from the repository root:
+- **Compact message format:** Single-line positional frames with ASCII control fields and a separate multilingual payload. Keep routing and instructions distinct from source text.
+- **Direct agent exchange:** Try read-only requests and replies with independently checked routing, exact numeric bounds, and claim-level provenance. Keep typed JSON as the default and fallback.
+- **Offline validation:** Check frame syntax and optionally compare exact wire output with a frozen reference. A parse is not a check of meaning, evidence truth, or permissions.
+- **Benchmark method:** Measure wire bytes, model tokens, and semantic errors separately. Count setup, retries, repairs, and fallback when comparing total cost.
+- **FIS1 shadow example:** Compare a compact notice with JSON for the same synthetic, read-only Timeline freeze. The example includes no FIS code or private data.
+
+## Install in a Codex project
+
+Copy the [`a2ac/`](a2ac/) directory to your project’s `.agents/skills/a2ac/`. Invoke `$a2ac` if Codex exposes the skill; otherwise point it to `.agents/skills/a2ac/SKILL.md`.
+
+From this repository root, check a sample request and run the Python tests:
 
 ```sh
+printf '%s\n' 'P>S#201:Q||get(yld,tsmc_n2)|evidence=req' | python3 -B a2ac/scripts/check_frame.py
 python3 -B -m unittest discover -s a2ac/scripts -p 'test_*.py' -q
-python3 -B a2ac/scripts/check_frame.py < frame.txt
 ```
 
-JSON remains the default. Compact messaging is experimental, requires compatible endpoints, and does not authorize any action. The FIS1 note uses a synthetic fixture; it does not include the FIS codebase or data. Reduced wire bytes are not evidence of lower model token use.
+The sample asks for a yield claim with evidence. It is a syntax example, not an actual claim about a company.
+
+## What the pilot measured
+
+The [direct dialogue pilot](a2ac/references/direct-dialogue.md) matched **5 of 6** expected outcomes in one synthetic session. The miss was a false rejection of a valid recovery request. That makes it a useful regression case, not a general reliability estimate.
+
+The [FIS1 benchmark](a2ac/references/benchmark.md) recorded **75 vs 193 notice bytes**. Including the same 1,019-byte evidence body in both paths, the modeled end-to-end difference was about **9.7%**. **Provider token savings were not measured.**
+
+## Protocol and references
+
+- [Skill instructions](a2ac/SKILL.md)
+- [A2AC-M protocol specification](a2ac/references/protocol.md)
+- [Direct exchange and recovery](a2ac/references/direct-dialogue.md)
+- [Benchmark design](a2ac/references/benchmark.md) and [alias costs](a2ac/references/alias-costs.md)
+- [FIS1 shadow profile](a2ac/references/fis-shadow.md)
+
+A2AC-M is an experimental codec for compatible agents, not an authorization mechanism or an implementation of the public A2A protocol. The base validator does not support the FIS1 extension. Keep authoritative data in typed JSON unless the compact path is independently validated for your workflow.
