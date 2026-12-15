@@ -1,6 +1,6 @@
-# A2AC Skill: Compact Agent-to-Agent Messaging for Codex
+# A2AC Skill: Compact Agent-to-Agent Messaging for AI Agents
 
-**A2AC Skill** teaches Codex how to send, read, and validate compact agent-to-agent messages using **A2AC-M v2.4.2**, an experimental protocol for multi-agent LLM workflows. The protocol defines the message format; the skill tells Codex how to use it over an existing communication channel. It does not provide a messaging server.
+**A2AC Skill** teaches compatible AI agents how to send, read, and validate compact agent-to-agent messages using **A2AC-M v2.4.2**, an experimental protocol for multi-agent LLM workflows. The protocol defines the message format; the skill tells agents how to use it over an existing communication channel. It does not provide a messaging server.
 
 When both agents support the same profile, use A2AC-M to pass structured requests and replies while preserving exact bounds, units, request linkage, claim status, and evidence references. Keep typed JSON as the default when compatibility is unknown. The repository includes the protocol specification, an offline Python validator, and benchmark guidance.
 
@@ -12,9 +12,18 @@ When both agents support the same profile, use A2AC-M to pass structured request
 - **Benchmark method:** Measure wire bytes, model tokens, and semantic errors separately. Count setup, retries, repairs, and fallback when comparing total cost.
 - **FIS1 shadow example:** Compare a compact notice with JSON for the same synthetic, read-only Timeline freeze. The example includes no FIS code or private data.
 
-## Install in a Codex project
+## Install on your agent platform
 
-Copy the [`a2ac/`](a2ac/) directory to your project’s `.agents/skills/a2ac/`. Invoke `$a2ac` if Codex exposes the skill; otherwise point it to `.agents/skills/a2ac/SKILL.md`.
+Copy the entire [`a2ac/`](a2ac/) directory, including `references/` and `scripts/`, into the location your host uses for skills. The package follows the [Agent Skills directory format](https://agentskills.io/specification); discovery and invocation vary by host.
+
+| Host | Project installation |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | Copy to `.agents/skills/a2ac/`. If exposed in the session, invoke `$a2ac`. |
+| [Claude Code](https://code.claude.com/docs/en/skills) | Copy to `.claude/skills/a2ac/`. If exposed in the session, invoke `/a2ac`. |
+| Other Agent Skills hosts | Register the `a2ac/` folder with the host's skill loader. |
+| Custom agent or no skill loader | Load `a2ac/SKILL.md` as trusted workflow instructions and make its linked references available on demand. Use your existing authorized handoff or an adapter to exchange the frames. |
+
+No Codex dependency, provider API key, or network access is needed for local validation. Python 3 is needed only for the bundled validator and tests. On hosts without shell access, run validation in your orchestrator or keep the exchange in typed JSON. These installation examples describe host conventions, not verified interoperability across all models and runtimes.
 
 From this repository root, check a sample request and run the Python tests:
 
