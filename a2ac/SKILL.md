@@ -1,11 +1,18 @@
 ---
 name: a2ac
-description: Exchange and verify A2AC-M frames between agents, test compact vs JSON communication, or run read-only FIS1 shadow comparisons at the FIS Timeline boundary. Use for explicit A2AC work, not ordinary chat, production trading, or generic Google A2A integration.
+description: Send, read, and verify compact A2AC-M messages between compatible AI agents. Use for structured agent handoffs, protocol recovery, or comparison with typed JSON.
+compatibility: Works with Agent Skills hosts or custom agents that can load trusted instructions and use an existing authorized message channel. Python 3 is needed only for offline validation and tests.
 ---
 
 # A2AC
 
-Use this skill to test whether a compact internal frame preserves meaning across agent handoffs. A2AC-M v2.4.2 is an experimental codec, not authorization, a replacement for the public A2A protocol, or proof of lower model token usage.
+Use this skill to exchange structured requests and replies across compatible agents and verify that the compact format preserves their meaning. A2AC-M v2.4.2 is an experimental codec, not authorization, a replacement for the public A2A protocol, or proof of lower model token usage.
+
+## Connect to your host
+
+Load this file through your host's skill loader or as trusted workflow instructions. Resolve the linked files relative to this skill directory. The skill does not discover peers or provide a transport.
+
+Before using A2AC, verify that the intended peer and adapter support the same protocol version, registered schema, and session state. Use only a channel and peer you are already authorized to contact. If the host cannot validate frames independently, use typed JSON. If there is no authorized transport, return a draft locally rather than claiming it was sent.
 
 ## Pick the lane
 
