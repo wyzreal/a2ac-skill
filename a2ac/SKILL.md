@@ -23,6 +23,10 @@ Before using A2AC, verify that the intended peer and adapter support the same pr
 
 ## Verify before acting
 
+**Bind each reply to its request.** Parsing cannot establish session or peer identity. Before resolving aliases or applying a reply, use trusted adapter metadata to match the authenticated session, peer and immediate parent to the outstanding request. Resolve aliases only in that request’s pinned, acknowledged session view. IDs and aliases can repeat across sessions.
+
+If the host cannot verify the binding or required view, leave aliases unresolved and do not apply the reply. If supported, hold a valid reply for its suspended session without changing protocol state and revalidate it on authorized resume. Allow a read-only typed JSON fallback only if the adapter separately correlates it over an authorized channel, independently of model predictions. JSON grants no authority.
+
 1. Freeze the expected meaning, permitted peer, current request ID, allowed parent/revision and source or artifact pin before the trial. Include a positive case and a syntactically valid wrong-meaning case; when useful, also test stale references and malformed frames.
 2. Parse and correlate independently of the model. Q can have a parent; R/E replies to the immediate request, not its ancestor. Preserve exact bounds, units, date, missing versus zero, status and per-claim provenance. No guessed aliases. Verify artifact identity, access, digest, completeness and cutoff through the authorized adapter. The parser only checks grammar and field structure; a valid hash or evidence tag is not authorization or independent evidence.
 3. Separate legitimate rejection from a model's false rejection of a known-valid request. Keep the original failure. For a read-only proposal, allow at most one approved structured fallback. Any changed request gets a fresh ID and a valid parent. Do not retry committed or unknown side effects by switching format.
